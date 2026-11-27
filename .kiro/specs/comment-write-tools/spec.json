@@ -1,16 +1,16 @@
 {
   "feature_name": "comment-write-tools",
   "created_at": "2026-11-27T11:35:31Z",
-  "updated_at": "2026-11-27T12:21:12Z",
+  "updated_at": "2026-11-27T12:28:41Z",
   "language": "ja",
-  "phase": "requirements-generated",
+  "phase": "design-generated",
   "approvals": {
     "requirements": {
       "generated": true,
       "approved": true
     },
     "design": {
-      "generated": false,
+      "generated": true,
       "approved": false
     },
     "tasks": {
