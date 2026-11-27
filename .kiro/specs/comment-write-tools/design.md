@@ -23,12 +23,12 @@ MCP サーバーが持つ処理は次の 2 つだけである。
 | `replyToComment`（新規） | `pageId`、`commentId`、`comment`、`slackChannels?: string[]` | v1 `addComment`（`replyTo` = スレッドの起点） | v3 `postRepliesByIdForInlineComments`（id = 起点）。`slackChannels` があれば断る |
 | `updateComment`（新規） | `pageId`、`commentId`、`comment` | v1 `updateComment` | 起点: `putInlineCommentsById` / 返信: `putRepliesByIdForInlineComments` |
 | `removeComment`（変更） | `commentId`、`pageId?` | v1 `removeComment` | 起点: `deleteInlineCommentsById` / 返信: `deleteRepliesByIdForInlineComments`。`pageId` がなければ従来どおり v1 |
-| `addInlineComment`（新規） | `pageId`、`quote`、`comment`、`occurrence?: number` | — | v3 `postInlineComments`（引用文だけの入力） |
+| `addInlineComment`（新規） | `pageId`、`markdownQuote`、`comment`、`markdownOffset?: number` | — | v3 `postInlineComments`（markdown の一部での入力。`revisionId` は渡さない） |
 | `resolveInlineComment`（新規） | `pageId`、`commentId`、`resolved: boolean` | 断る（解決の状態がない） | `putResolveByIdForInlineComments`（id = 起点） |
 
 - v1 の `revision_id` は、`addComment` で `revisionId` が渡されたときはそれを、それ以外は `fetchPageBodyInfo`（既存）で取ったページの最新の版を使う
 - `slackChannels` は `slackNotificationForm: { isSlackEnabled: true, slackChannels: channels.join(',') }` にして渡す。カンマを含むチャンネル名は引数の検証で拒否する
-- ツールの説明文（英語）に書くこと: `addComment` は最上位のコメントだけを作る／返信は `replyToComment`／Slack 通知は GROWI に Slack 連携が設定されているときだけ届く／起点を削除すると返信も消える／`addInlineComment` の `quote` は画面に表示される本文のテキスト（markdown の記号なし）／`removeComment` には `pageId` を渡すことを推奨
+- ツールの説明文（英語）に書くこと: `addComment` は最上位のコメントだけを作る／返信は `replyToComment`／Slack 通知は GROWI に Slack 連携が設定されているときだけ届く／起点を削除すると返信も消える／`addInlineComment` の `markdownQuote` はページ読み取りツールが返す markdown をそのまま切り出したもの／複数あると言われたら、GROWI が返した開始位置を `markdownOffset` に写す（数えない）／`removeComment` には `pageId` を渡すことを推奨
 - 注釈（annotations）: `removeComment` と `updateComment` は `destructiveHint: true`、それ以外は `false`
 
 ## 共通の部品
@@ -71,7 +71,7 @@ export const assertApiV1Ok: <T extends { ok?: boolean; error?: unknown }>(result
 | 要件 | 実現する部品 |
 |---|---|
 | 1.1–1.5 | `replyToComment`、`resolveCommentTarget` |
-| 2.1–2.7 | `addInlineComment`（判定は GROWI 本体） |
+| 2.1–2.8 | `addInlineComment`（判定は GROWI 本体） |
 | 3.1–3.5 | `updateComment`、`resolveCommentTarget` |
 | 4.1–4.5 | `removeComment`、`resolveCommentTarget` |
 | 5.1–5.3 | `resolveInlineComment`、`resolveCommentTarget` |
