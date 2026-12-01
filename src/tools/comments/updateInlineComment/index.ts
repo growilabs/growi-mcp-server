@@ -1,0 +1,1 @@
+export { registerUpdateInlineCommentTool } from './register';

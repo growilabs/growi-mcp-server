@@ -1,0 +1,1 @@
+export { registerRemoveInlineCommentReplyTool } from './register';

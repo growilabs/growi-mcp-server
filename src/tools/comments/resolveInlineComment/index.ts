@@ -1,0 +1,1 @@
+export { registerResolveInlineCommentTool } from './register';
