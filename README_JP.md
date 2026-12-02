@@ -195,7 +195,7 @@ npx skills update
 
 ### コメント・ディスカッション
 - `getComments` - ページのコメントを取得
-- `addComment` - ページにコメントを追加
+- `addComment` - ページにコメントを追加、またはコメントに返信
 - `removeComment` - ページのコメントを削除
 - `addInlineComment` - ページの markdown の一部を指定してインラインコメントを追加 (GROWI v8.0.13 以降が必要)
 - `replyToInlineComment` - インラインコメントに返信
