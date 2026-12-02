@@ -1,5 +1,19 @@
 # @growi/mcp-server
 
+## 1.9.0
+
+### Minor Changes
+
+- [#45](https://github.com/growilabs/growi-mcp-server/pull/45) [`1d7cfd8`](https://github.com/growilabs/growi-mcp-server/commit/1d7cfd8e9737c366c5319c503eef64bef16327ad) Thanks [@yuki-takei](https://github.com/yuki-takei)! - `addComment` can now reply to a regular comment: give the ID of the comment as `replyTo`. The comment must belong to the same page and must not be a reply itself; to reply to an inline comment, use `replyToInlineComment`. When GROWI refuses a comment (it answers `ok: false`), `addComment` now fails with GROWI's message instead of returning the refusal as if the comment had been added.
+
+- [#43](https://github.com/growilabs/growi-mcp-server/pull/43) [`a7ae909`](https://github.com/growilabs/growi-mcp-server/commit/a7ae90983edcc86c46f825f41100dacee986dd40) Thanks [@yuki-takei](https://github.com/yuki-takei)! - Add tools to write inline comments: `addInlineComment`, `replyToInlineComment`, `updateInlineComment`, `updateInlineCommentReply`, `resolveInlineComment`, `removeInlineComment` and `removeInlineCommentReply`. `addInlineComment` takes a part of the page markdown (`markdownQuote`) and lets GROWI compute where the comment is anchored, so it requires GROWI v8.0.13 or later; the other tools work with GROWI v8.0.4 or later. When GROWI refuses a request, the error message now carries GROWI's error code and details, so that an agent can, for example, retry an ambiguous `markdownQuote` with one of the listed `markdownOffset` candidates.
+
+  Update `@growi/sdk-typescript` to 1.17.0, which adds the `markdownQuote` request of `POST /inline-comments`.
+
+### Patch Changes
+
+- [#43](https://github.com/growilabs/growi-mcp-server/pull/43) [`a7ae909`](https://github.com/growilabs/growi-mcp-server/commit/a7ae90983edcc86c46f825f41100dacee986dd40) Thanks [@yuki-takei](https://github.com/yuki-takei)! - `addComment` now always sends `revision_id`, which GROWI requires. It uses the `revisionId` argument when given and otherwise attaches the comment to the latest revision of the page. Previously the field was omitted when `revisionId` was not given, and GROWI answered with `ok: false`, which the tool returned as if the comment had been added.
+
 ## 1.8.0
 
 ### Minor Changes
