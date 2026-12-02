@@ -62,4 +62,26 @@ describe('addComment tool', () => {
 
     expect(mockedAddComment).toHaveBeenCalledWith({ commentForm: { page_id: 'page1', revision_id: 'rev1', comment: 'hello' } }, { appName: 'default' });
   });
+
+  it('replies to a regular comment when replyTo is given', async () => {
+    mockedAddComment.mockResolvedValue({ ok: true });
+
+    await registerAndGetTool().execute({ pageId: 'page1', revisionId: 'rev1', comment: 'a reply', replyTo: 'c1' });
+
+    expect(mockedAddComment).toHaveBeenCalledWith(
+      { commentForm: { page_id: 'page1', revision_id: 'rev1', comment: 'a reply', replyTo: 'c1' } },
+      { appName: 'default' },
+    );
+  });
+
+  it('fails with the GROWI message when GROWI answers ok: false', async () => {
+    mockedAddComment.mockResolvedValue({
+      ok: false,
+      error: 'The reply target must be a top-level, non-inline comment of this page.',
+    });
+
+    const promise = registerAndGetTool().execute({ pageId: 'page1', revisionId: 'rev1', comment: 'a reply', replyTo: 'r1' });
+
+    await expect(promise).rejects.toThrow(/The reply target must be a top-level, non-inline comment of this page/);
+  });
 });
