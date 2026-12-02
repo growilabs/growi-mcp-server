@@ -195,7 +195,7 @@ Supports simultaneous connections to multiple GROWI apps. Each app is configured
 
 ### Comments & Discussions
 - `getComments` - Get comments of a page
-- `addComment` - Add a comment to a page
+- `addComment` - Add a comment to a page, or reply to a comment
 - `removeComment` - Remove a comment from a page
 - `addInlineComment` - Add an inline comment anchored to a passage of the page markdown (requires GROWI v8.0.13 or later)
 - `replyToInlineComment` - Reply to an inline comment

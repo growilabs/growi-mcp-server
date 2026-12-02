@@ -2,7 +2,7 @@ import apiv1 from '@growi/sdk-typescript/v1';
 import apiv3 from '@growi/sdk-typescript/v3';
 import type { FastMCP } from 'fastmcp';
 import { UserError } from 'fastmcp';
-import { z } from 'zod';
+import { toApiUserError } from '../../../commons/api/to-api-user-error.js';
 import { extractNewRevisionId } from '../../../commons/utils/growi-page.js';
 import { resolveAppName } from '../../../commons/utils/resolve-app-name.js';
 import { addCommentParamSchema } from './schema.js';
@@ -14,10 +14,20 @@ const fetchLatestRevisionId = async (pageId: string, appName: string): Promise<s
   return extractNewRevisionId({ page }) ?? '';
 };
 
+// apiv1 reports a refused request as HTTP 200 with `ok: false`, which the SDK types as a success.
+const toApiV1FailureMessage = (result: unknown): string | undefined => {
+  if (typeof result !== 'object' || result == null || (result as { ok?: unknown }).ok !== false) {
+    return undefined;
+  }
+  const { error } = result as { error?: unknown };
+  return typeof error === 'string' ? error : JSON.stringify(error);
+};
+
 export function registerAddCommentTool(server: FastMCP): void {
   server.addTool({
     name: 'addComment',
-    description: 'Add a comment to a page in GROWI',
+    description:
+      'Add a comment to a page in GROWI, or reply to a regular comment by giving its ID as `replyTo`. To comment on a passage of the page body, use addInlineComment; to reply to an inline comment, use replyToInlineComment.',
     parameters: addCommentParamSchema,
     annotations: {
       readOnlyHint: false,
@@ -27,33 +37,31 @@ export function registerAddCommentTool(server: FastMCP): void {
       title: 'Add Comment',
     },
     execute: async (params) => {
+      let result: unknown;
       try {
-        const { appName, ...addCommentParams } = addCommentParamSchema.parse(params);
+        const { appName, pageId, revisionId, comment, replyTo } = addCommentParamSchema.parse(params);
         const resolvedAppName = resolveAppName(appName);
 
-        const result = await apiv1.addComment(
+        result = await apiv1.addComment(
           {
             commentForm: {
-              page_id: addCommentParams.pageId,
-              revision_id: addCommentParams.revisionId ?? (await fetchLatestRevisionId(addCommentParams.pageId, resolvedAppName)),
-              comment: addCommentParams.comment,
+              page_id: pageId,
+              revision_id: revisionId ?? (await fetchLatestRevisionId(pageId, resolvedAppName)),
+              comment,
+              ...(replyTo != null && { replyTo }),
             },
           },
           { appName: resolvedAppName },
         );
-
-        return JSON.stringify(result);
       } catch (error) {
-        if (error instanceof z.ZodError) {
-          throw new UserError('Invalid parameters provided', {
-            validationErrors: error.errors,
-          });
-        }
-
-        throw new UserError('Failed to add comment', {
-          originalError: error instanceof Error ? error.message : String(error),
-        });
+        throw toApiUserError('Failed to add comment', error);
       }
+
+      const failureMessage = toApiV1FailureMessage(result);
+      if (failureMessage != null) {
+        throw new UserError(`Failed to add comment: ${failureMessage}`);
+      }
+      return JSON.stringify(result);
     },
   });
 }
