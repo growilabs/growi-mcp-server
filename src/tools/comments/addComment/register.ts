@@ -1,9 +1,18 @@
 import apiv1 from '@growi/sdk-typescript/v1';
+import apiv3 from '@growi/sdk-typescript/v3';
 import type { FastMCP } from 'fastmcp';
 import { UserError } from 'fastmcp';
 import { z } from 'zod';
+import { extractNewRevisionId } from '../../../commons/utils/growi-page.js';
 import { resolveAppName } from '../../../commons/utils/resolve-app-name.js';
 import { addCommentParamSchema } from './schema.js';
+
+// GROWI requires commentForm.revision_id on every comment; when the caller does not give one, the
+// comment is attached to the latest revision, as the GROWI UI does.
+const fetchLatestRevisionId = async (pageId: string, appName: string): Promise<string> => {
+  const { page } = await apiv3.getPage({ pageId }, { appName });
+  return extractNewRevisionId({ page }) ?? '';
+};
 
 export function registerAddCommentTool(server: FastMCP): void {
   server.addTool({
@@ -26,7 +35,7 @@ export function registerAddCommentTool(server: FastMCP): void {
           {
             commentForm: {
               page_id: addCommentParams.pageId,
-              ...(addCommentParams.revisionId && { revision_id: addCommentParams.revisionId }),
+              revision_id: addCommentParams.revisionId ?? (await fetchLatestRevisionId(addCommentParams.pageId, resolvedAppName)),
               comment: addCommentParams.comment,
             },
           },

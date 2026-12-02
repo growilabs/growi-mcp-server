@@ -197,6 +197,11 @@ Supports simultaneous connections to multiple GROWI apps. Each app is configured
 - `getComments` - Get comments of a page
 - `addComment` - Add a comment to a page
 - `removeComment` - Remove a comment from a page
+- `addInlineComment` - Add an inline comment anchored to a passage of the page markdown (requires GROWI v8.0.13 or later)
+- `replyToInlineComment` - Reply to an inline comment
+- `updateInlineComment` / `updateInlineCommentReply` - Edit an inline comment or a reply to it
+- `resolveInlineComment` - Resolve or reopen an inline comment thread
+- `removeInlineComment` / `removeInlineCommentReply` - Remove an inline comment (with its replies) or a single reply
 
 ### Revision Management
 - `listRevisions` - Get page edit history (revision bodies are omitted; bodyLength is returned instead)
